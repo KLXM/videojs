@@ -51,26 +51,40 @@ final class Videojs
     public static function designUrl(): string
     {
         $addon = VideojsAddon::instance();
-        $values = (array) $addon->setting('design');
-        if ([] === Design::clean($values)) {
+        $values = $addon->designValues();
+        if ([] === $values) {
+            // values removed in code meanwhile: delete the old file once
+            if ('' !== (string) $addon->getConfig('design_file', '')) {
+                self::writeDesign();
+            }
+
             return '';
         }
+        // rewritten when the values change (design page or code) or the file is missing
         $name = (string) $addon->getConfig('design_file', '');
-        if ('' === $name || !is_file($addon->getAssetsPath('design/' . $name))) {
-            $name = (string) self::writeDesign($values);
+        if ('' === $name || self::designKey($values) !== $addon->getConfig('design_key') || !is_file($addon->getAssetsPath('design/' . $name))) {
+            $name = (string) self::writeDesign();
         }
 
         return '' === $name ? '' : self::absolute($addon->getAssetsUrl('design/' . $name));
     }
 
-    /** Writes the design file (Design::file of the core) and remembers its name */
-    public static function writeDesign(array $values): ?string
+    /** Writes the design file (Design::file of the core) for the current values and remembers its name */
+    public static function writeDesign(): ?string
     {
         $addon = VideojsAddon::instance();
+        $values = $addon->designValues();
         $name = Design::file($addon->getAssetsPath('design'), $values);
-        $addon->setConfig('design_file', (string) $name);
+        $addon->setConfig(['design_file' => (string) $name, 'design_key' => self::designKey($values)]);
 
         return $name;
+    }
+
+    private static function designKey(array $values): string
+    {
+        ksort($values);
+
+        return substr(md5((string) json_encode($values)), 0, 12);
     }
 
     /** Built files of the core (dist/) into the public assets of the addon */

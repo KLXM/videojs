@@ -49,6 +49,28 @@ loop). Stylesheet and script are added before `</head>` by an output filter, onl
 **Without video_editor**, files with the same name are used: `film.webm`, `film.jpg`/`.webp`/`.png` (still),
 `film.de.vtt` (subtitles), `film.chapters.de.vtt` (chapters).
 
+## Configuration in code
+
+As with the other addons, settings and design can be set in a class of the project or of an addon. These values always
+apply, the pages **Design** and **Settings** show them read-only:
+
+```php
+#[\Klxm\Videojs\AsVideojsSettings]
+final class Player extends \Klxm\Videojs\VideojsSettings
+{
+    public function settings(): array
+    {
+        return ['skin' => 'neutral', 'rewrite_video' => true, 'rewrite_iframes' => false, 'consent' => true];
+    }
+
+    public function design(): array
+    {
+        // accent, accent-text, radius, border, focus, font, scale, fit (cover | contain)
+        return ['accent' => '#0b5cad', 'radius' => '8px', 'fit' => 'contain'];
+    }
+}
+```
+
 ## Design in your own stylesheet
 
 ```css

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.3 – 2026-12-03
+
+- **Konfiguration im Code** wie bei den anderen AddOns: eine Klasse mit `#[AsVideojsSettings]`, die `VideojsSettings` erweitert. `settings()` liefert skin, rewrite_video, rewrite_iframes und consent, `design()` die Gestaltungswerte. Diese Werte gelten immer. Gestaltung und Einstellungen zeigen sie gesperrt an, mit Hinweis.
+- **Bild im Player** (`fit`): cover füllt den Player ohne Balken, contain zeigt das ganze Bild. Als Auswahl auf der Gestaltungsseite und im Code. Verlangt `klxm/videojs_base` ≥ 1.0.0-beta.11.
+- Die Gestaltungsdatei wird neu geschrieben, sobald sich die Werte ändern, auch wenn sie aus dem Code kommen.
+- Vorlagen auf der Gestaltungsseite lassen Werte aus dem Code unverändert.
+
 ## 1.0.0-beta.2 – 2026-12-03
 
 - Strenge CSP: Mit dem Kern 1.0.0-beta.9 legt Video.js keine `<style>`-Elemente und `style`-Attribute mehr an. Die Gestaltungsseite im Backend läuft ohne Verstöße. Verlangt `klxm/videojs_base` ≥ 1.0.0-beta.9.

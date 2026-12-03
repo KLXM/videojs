@@ -24,6 +24,8 @@ echo Ui::section(Ui::raw('videojs_help_code'), $p('videojs_help_code_1')
     . $code("Videojs::player('film.mp4')\n    ->poster('standbild.jpg')\n    ->captions('film.de.vtt', 'de', 'Deutsch', true)\n    ->chapters('film.chapters.de.vtt', 'de')\n    ->thumbnails('film.thumbnails.vtt')\n    ->skin('neutral')\n    ->ambient();   // stumme Schleife ohne Bedienung")
     . $p('videojs_help_code_3'));
 
+echo Ui::section(Ui::raw('videojs_help_config'), $p('videojs_help_config_1')
+    . $code("use Klxm\\Videojs\\AsVideojsSettings;\nuse Klxm\\Videojs\\VideojsSettings;\n\n#[AsVideojsSettings]\nfinal class Player extends VideojsSettings\n{\n    public function settings(): array\n    {\n        return ['skin' => 'neutral', 'rewrite_iframes' => true, 'consent' => true];\n    }\n\n    public function design(): array\n    {\n        return ['accent' => '#0b5cad', 'radius' => '8px', 'focus' => '#ffbf00', 'scale' => '18px'];\n    }\n}"));
 echo Ui::section(Ui::raw('videojs_help_editors'), $p('videojs_help_editors_1') . $p('videojs_help_editors_2'));
 echo Ui::section(Ui::raw('videojs_help_media'), $p('videojs_help_media_1') . $p('videojs_help_media_2'));
 echo Ui::section(Ui::raw('videojs_help_privacy'), $p('videojs_help_privacy_1') . $p('videojs_help_privacy_2'));

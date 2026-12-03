@@ -10,13 +10,14 @@ if (form) {
         color: /^(#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|(rgb|rgba|hsl|hsla|oklch)\([\d\s.,%/+-]{1,60}\))$/i,
         length: /^\d{1,3}(\.\d{1,3})?(px|rem|em|%)$/,
         font: /^[\w\s,"'.-]{1,200}$/u,
+        keyword: /^[a-z-]{1,20}$/,
     };
 
     const apply = () => {
         const rules = [];
         for (const input of inputs) {
             const value = input.value.trim();
-            const ok = value === '' || valid[input.dataset.type].test(value);
+            const ok = value === '' || (valid[input.dataset.type] ?? /^[\w\s.#%(),-]{1,100}$/).test(value);
             input.toggleAttribute('aria-invalid', !ok);
             if (stage) {
                 if (value !== '' && ok) {
@@ -59,10 +60,11 @@ if (form) {
             return;
         }
         const preset = JSON.parse(button.dataset.videojsPreset);
-        for (const input of inputs) {
+        // values fixed in code (disabled fields) stay as they are
+        for (const input of inputs.filter((i) => !i.disabled)) {
             input.value = preset.vars[input.name.slice(5, -1)] ?? '';
         }
-        const radio = form.querySelector('[data-videojs-skin][value="' + preset.skin + '"]');
+        const radio = form.querySelector('[data-videojs-skin][value="' + preset.skin + '"]:not(:disabled)');
         if (radio) {
             radio.checked = true;
             showSkin(preset.skin);

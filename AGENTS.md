@@ -10,6 +10,7 @@ Editor-Umwandlung, Gestaltung, Bundle), gehört **in den Kern**; hier nur die An
   video_editor: Webfassungen, Standbild, Tracks), `RexTexts` (Sprache der Seite bzw. des Benutzers), `RexConsent`
   (consent_kit, optional, registriert nach `PACKAGES_INCLUDED`).
 - `src/VideojsAddon.php` – Boot: Ports, Recht `videojs[]`, Skin, Ausgabefilter (Frontend), Skripte der Design-Seite.
+- `src/AsVideojsSettings.php` + `src/VideojsSettings.php` – Konfiguration im Code (gewinnt, im Backend gesperrt), gelesen in `VideojsAddon::fixed()`.
 - `src/Videojs.php` – `player()`, `filter()`, `head()`, Design-Datei (`Design::file`), Kopie des Bundles (`publishCore`/`refreshCore`).
 - `src/Module/PlayerModule.php` – Core-Modul „Video oder Audio (Video.js)“.
 - `pages/` + `src/Backend/Ui.php` – Gestaltung, Einstellungen, Hilfe; Backend nur mit Komponenten des Cores.

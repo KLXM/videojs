@@ -93,3 +93,10 @@ videojs_help_privacy_1 = YouTube and Vimeo never load before a click. With conse
 videojs_help_privacy_2 = Every player has a title, subtitles and chapters run as &lt;track&gt;. The controls follow the language of the page and work with the keyboard. Videos with sound never start by themselves.
 videojs_help_core = Core
 videojs_help_core_1 = Player, source detection and design come from klxm/videojs_base {0}, the same core as in REDAXO 5 (FriendsOfREDAXO/videojs) and KLXM Studio.
+
+videojs_fixed_in_code = Set in code – cannot be changed here.
+videojs_fixed_info = Set in code (#[AsVideojsSettings]): {0}. These values always apply and cannot be changed here.
+videojs_var_fit = Picture in the player
+videojs_var_fit_help = cover fills the player without bars (edges may be cut off), contain shows the whole picture.
+videojs_help_config = Configuration in code
+videojs_help_config_1 = As with the other addons, settings and design can be set in a class of the project or of an addon. These values always apply, the backend pages show them read-only.

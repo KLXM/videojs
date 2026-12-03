@@ -6,12 +6,14 @@ use Klxm\Videojs\Port\RexAssets;
 use Klxm\Videojs\Port\RexConsent;
 use Klxm\Videojs\Port\RexMedia;
 use Klxm\Videojs\Port\RexTexts;
+use Klxm\VideojsBase\Design;
 use Klxm\VideojsBase\Player;
 use Klxm\VideojsBase\Ports;
 use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
+use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
@@ -36,6 +38,9 @@ final class VideojsAddon extends Addon
     ];
 
     public const string PERM = 'videojs[]';
+
+    /** Settings in code (#[AsVideojsSettings]): settings and design values that win over the backend */
+    private static ?array $fixed = null;
 
     #[Override]
     public function boot(): void
@@ -87,10 +92,60 @@ final class VideojsAddon extends Addon
         yield $main;
     }
 
-    /** Setting with its default (self::DEFAULTS) */
+    /** Setting: from code (#[AsVideojsSettings]), otherwise stored, otherwise the default (self::DEFAULTS) */
     public function setting(string $key): mixed
     {
-        return $this->getConfig($key, self::DEFAULTS[$key] ?? null);
+        if ('design' === $key) {
+            return $this->designValues();
+        }
+        $fixed = self::fixed()['settings'];
+
+        return array_key_exists($key, $fixed) ? $fixed[$key] : $this->getConfig($key, self::DEFAULTS[$key] ?? null);
+    }
+
+    /** Design values: stored ones (design page), overridden by the ones from code */
+    public function designValues(): array
+    {
+        return Design::clean(array_replace((array) $this->getConfig('design', []), self::fixed()['design']));
+    }
+
+    /** Keys of settings fixed in code (shown read-only in the backend) */
+    public static function fixedSettings(): array
+    {
+        return self::fixed()['settings'];
+    }
+
+    /** Design values fixed in code (shown read-only on the design page) */
+    public static function fixedDesign(): array
+    {
+        return self::fixed()['design'];
+    }
+
+    /** @return array{settings: array<string, mixed>, design: array<string, string>} */
+    private static function fixed(): array
+    {
+        if (null !== self::$fixed) {
+            return self::$fixed;
+        }
+        $settings = [];
+        $design = [];
+        foreach (array_keys(ClassDiscovery::getInstance()->discoverByAttribute(AsVideojsSettings::class, VideojsSettings::class)) as $class) {
+            $c = new $class();
+            $settings = array_replace($settings, $c->settings());
+            $design = array_replace($design, $c->design());
+        }
+        // only known keys with the right type
+        $clean = [];
+        foreach (['rewrite_video', 'rewrite_iframes', 'consent'] as $k) {
+            if (array_key_exists($k, $settings)) {
+                $clean[$k] = (bool) $settings[$k];
+            }
+        }
+        if (isset($settings['skin'])) {
+            $clean['skin'] = Design::skin((string) $settings['skin']);
+        }
+
+        return self::$fixed = ['settings' => $clean, 'design' => Design::clean($design)];
     }
 
     /** Public address of an own asset with a version from the file date */

@@ -65,6 +65,17 @@ final class Ui
         return '<input class="rex-input"' . self::attrs(['id' => '' !== $id ? $id : null, 'name' => $name, 'value' => $value] + $attrs + ['type' => 'text']) . '>';
     }
 
+    /** @param array<string, string> $options value => label (unescaped) */
+    public static function select(string $name, array $options, string $selected, string $id = '', array $attrs = []): string
+    {
+        $html = '';
+        foreach ($options as $v => $l) {
+            $html .= '<option value="' . escape((string) $v) . '"' . ((string) $v === $selected ? ' selected' : '') . '>' . escape($l) . '</option>';
+        }
+
+        return '<select class="rex-input"' . self::attrs(['id' => '' !== $id ? $id : null, 'name' => $name] + $attrs) . '>' . $html . '</select>';
+    }
+
     /** Checkbox in its label (core: .rex-check); $label is HTML */
     public static function check(string $name, bool $on, string $label, array $attrs = []): string
     {

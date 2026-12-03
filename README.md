@@ -74,6 +74,38 @@ selbst baut, kann `Videojs::head()` ausgeben.
 - **YouTube/Vimeo-iframes:** auch eingefügte iframes umwandeln (Standard: aus, consent_kit sperrt sie sonst wie bisher).
 - **Einwilligung:** YouTube und Vimeo hinter den Platzhalter von consent_kit (Standard: an, wenn consent_kit installiert ist).
 
+## Konfiguration im Code
+
+Wie bei den anderen AddOns lassen sich Einstellungen und Gestaltung in einer Klasse festlegen, im Projekt oder in einem
+AddOn. Diese Werte gelten immer. Die Seiten **Gestaltung** und **Einstellungen** zeigen sie gesperrt an:
+
+```php
+use Klxm\Videojs\AsVideojsSettings;
+use Klxm\Videojs\VideojsSettings;
+
+#[AsVideojsSettings]
+final class Player extends VideojsSettings
+{
+    public function settings(): array
+    {
+        return [
+            'skin' => 'neutral',          // default (Milchglas) | neutral
+            'rewrite_video' => true,      // <video controls> aus Editoren als Player
+            'rewrite_iframes' => false,   // YouTube/Vimeo-iframes als Player
+            'consent' => true,            // YouTube/Vimeo hinter consent_kit
+        ];
+    }
+
+    public function design(): array
+    {
+        // accent, accent-text, radius, border, focus, font, scale, fit (cover | contain)
+        return ['accent' => '#0b5cad', 'radius' => '8px', 'focus' => '#ffbf00', 'fit' => 'contain'];
+    }
+}
+```
+
+Ungültige Werte werden ignoriert. Nicht festgelegte Werte bleiben auf den Backend-Seiten einstellbar.
+
 ## Gestaltung im eigenen Stylesheet
 
 Die Variablen lassen sich auch direkt setzen, z. B. passend zum Design der Website:

@@ -21,6 +21,9 @@ use function Redaxo\Core\View\escape;
 
 $addon = VideojsAddon::instance();
 $csrf = CsrfToken::factory('videojs_design');
+// fixed in code (#[AsVideojsSettings]): read-only here, never stored
+$fixedDesign = VideojsAddon::fixedDesign();
+$skinFixed = array_key_exists('skin', VideojsAddon::fixedSettings());
 
 /** Presets: name => [skin, values] – a starting point, every value can be changed afterwards */
 $presets = [
@@ -38,14 +41,16 @@ if ('' !== $func) {
     } elseif ('reset' === $func) {
         $addon->setConfig('design', []);
         $addon->setConfig('skin', 'default');
-        Videojs::writeDesign([]);
+        Videojs::writeDesign();
         echo Message::success(Ui::t('videojs_design_reset_done'));
     } elseif ('save' === $func) {
-        $posted = (array) Request::post('vars', 'array', []);
+        $posted = array_diff_key((array) Request::post('vars', 'array', []), $fixedDesign);
         $clean = Design::clean($posted);
         $addon->setConfig('design', $clean);
-        $addon->setConfig('skin', Design::skin(Request::post('skin', 'string', 'default')));
-        Videojs::writeDesign($clean);
+        if (!$skinFixed) {
+            $addon->setConfig('skin', Design::skin(Request::post('skin', 'string', 'default')));
+        }
+        Videojs::writeDesign();
         Player::defaults(['skin' => (string) $addon->setting('skin')]);
         $rejected = array_diff(array_keys(array_filter($posted, static fn ($v): bool => '' !== trim((string) $v))), array_keys($clean));
         echo [] === $rejected
@@ -54,7 +59,7 @@ if ('' !== $func) {
     }
 }
 
-$values = (array) $addon->setting('design');
+$values = $addon->designValues();
 $skin = Design::skin((string) $addon->setting('skin'));
 
 // presets: buttons, values as JSON in data attributes (design.js fills the fields)
@@ -66,7 +71,10 @@ $presetButtons .= '</div>';
 
 $skins = '';
 foreach (Design::SKINS as $s) {
-    $skins .= Ui::radio('skin', $s, $s === $skin, '<strong>' . Ui::t('videojs_skin_' . $s) . '</strong> – ' . Ui::t('videojs_skin_' . $s . '_help'), ['data-videojs-skin' => true]);
+    $skins .= Ui::radio('skin', $s, $s === $skin, '<strong>' . Ui::t('videojs_skin_' . $s) . '</strong> – ' . Ui::t('videojs_skin_' . $s . '_help'), ['data-videojs-skin' => true, 'disabled' => $skinFixed]);
+}
+if ($skinFixed) {
+    $skins .= '<p class="rex-field-note">' . Ui::t('videojs_fixed_in_code') . '</p>';
 }
 
 $fields = '';
@@ -74,14 +82,22 @@ foreach (Design::VARIABLES as $name => [$type, $default]) {
     $key = str_replace('-', '_', $name);
     $id = 'videojs-var-' . $name;
     $value = (string) ($values[$name] ?? '');
+    $isFixed = isset($fixedDesign[$name]);
     $input = Ui::input('vars[' . $name . ']', $value, $id, ['placeholder' => '' !== $default ? $default : Ui::raw('videojs_design_default'),
-        'data-videojs-var' => '--videojs-' . $name, 'data-type' => $type, 'spellcheck' => 'false', 'autocomplete' => 'off']);
-    if ('color' === $type) {
+        'data-videojs-var' => '--videojs-' . $name, 'data-type' => $type, 'data-fixed' => $isFixed, 'spellcheck' => 'false', 'autocomplete' => 'off', 'disabled' => $isFixed]);
+    if ('keyword' === $type) {
+        // choice from Design::KEYWORDS (e.g. fit: cover | contain), empty = default of Video.js
+        $options = ['' => Ui::raw('videojs_design_default') . ('' !== $default ? ' (' . $default . ')' : '')];
+        foreach (Design::KEYWORDS[$name] ?? [] as $k) {
+            $options[$k] = $k;
+        }
+        $input = Ui::select('vars[' . $name . ']', $options, $value, $id, ['data-videojs-var' => '--videojs-' . $name, 'data-type' => $type, 'disabled' => $isFixed]);
+    } elseif ('color' === $type) {
         // design.js shows a colour picker next to the text field (without JavaScript the text field alone)
         $input = '<div class="rex-input-group"><span class="rex-input-group-text"><input type="color"' . Ui::attrs(['value' => 1 === preg_match('~^#[0-9a-f]{6}$~i', $value) ? $value : '#ffffff',
-            'aria-label' => Ui::raw('videojs_var_' . $key), 'tabindex' => '-1', 'data-videojs-swatch' => $id]) . '></span>' . $input . '</div>';
+            'aria-label' => Ui::raw('videojs_var_' . $key), 'tabindex' => '-1', 'data-videojs-swatch' => $id, 'disabled' => $isFixed]) . '></span>' . $input . '</div>';
     }
-    $fields .= Ui::field(Ui::t('videojs_var_' . $key), $input, $id, Ui::t('videojs_var_' . $key . '_help'));
+    $fields .= Ui::field(Ui::t('videojs_var_' . $key), $input, $id, Ui::t('videojs_var_' . $key . '_help') . ($isFixed ? ' ' . Ui::t('videojs_fixed_in_code') : ''));
 }
 
 $form = Ui::form($csrf, 'save',
@@ -111,6 +127,9 @@ $preview = null === $video && null === $audio
     ? '<p class="rex-field-note">' . Ui::t('videojs_design_no_media') . '</p>'
     : '<div data-videojs-stage>' . $stage . '</div>';
 
+if ([] !== $fixedDesign || $skinFixed) {
+    echo Message::info(Ui::t('videojs_fixed_info', implode(', ', array_merge($skinFixed ? ['skin'] : [], array_keys($fixedDesign)))));
+}
 $css = Design::css($values);
 $file = (string) $addon->getConfig('design_file', '');
 $export = '<p class="rex-field-note">' . Ui::t('videojs_design_css_help') . ('' !== $file ? ' <code>' . escape(Videojs::absolute($addon->getAssetsUrl('design/' . $file))) . '</code>' : '') . '</p>'
