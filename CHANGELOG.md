@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.2 – 2026-12-03
+
+- Strenge CSP: Mit dem Kern 1.0.0-beta.9 legt Video.js keine `<style>`-Elemente und `style`-Attribute mehr an. Die Gestaltungsseite im Backend läuft ohne Verstöße. Verlangt `klxm/videojs_base` ≥ 1.0.0-beta.9.
+
 ## 1.0.0-beta.1 – 2026-12-03
 
 Erste Fassung für REDAXO 6, auf dem gemeinsamen Kern `klxm/videojs_base` (verlangt ≥ 1.0.0-beta.8).
