@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0-beta.1 – 2026-12-03
+
+Erste Fassung für REDAXO 6, auf dem gemeinsamen Kern `klxm/videojs_base` (verlangt ≥ 1.0.0-beta.8).
+
+- **Player** für Dateien aus dem Medienpool (Video, Audio, HLS) sowie YouTube und Vimeo: `Videojs::player('film.mp4', 'Titel')->html()`.
+- **video_editor:** Webfassungen, gewähltes Standbild (sonst ein Bild aus dem Video), Untertitel und Kapitel kommen automatisch dazu. Ohne video_editor gelten gleichnamige Dateien (`film.webm`, `film.jpg`, `film.de.vtt`).
+- **consent_kit:** YouTube und Vimeo hinter dessen Platzhalter, Standbild über den eigenen Server.
+- **Ausgabefilter:** `<video controls>` und `<oembed>` aus Editoren werden zum Player, Videos ohne Bedienung (Hintergrund) bleiben. Stylesheet, Gestaltung und Skript nur auf Seiten mit Player.
+- **Gestaltung:** Vorlagen, Aussehen (Milchglas/neutral), Akzentfarbe, Ecken, Rahmen, Fokus, Schrift, Größe, Live-Vorschau mit hellem und dunklem Hintergrund, CSS zum Mitnehmen. Gespeichert als eigene CSS-Datei (keine Inline-Styles).
+- **Einstellungen:** Video-Elemente und iframes aus Editoren umwandeln, Einwilligung über consent_kit.
+- **Modul** „Video oder Audio (Video.js)“ mit Datei oder Adresse, Standbild, Seitenverhältnis, stummer Schleife und Bildunterschrift.
+- Recht `videojs[]` für Gestaltung und Einstellungen.
