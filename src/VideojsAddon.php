@@ -5,6 +5,7 @@ namespace Klxm\Videojs;
 use Klxm\Videojs\Port\RexAssets;
 use Klxm\Videojs\Port\RexConsent;
 use Klxm\Videojs\Port\RexMedia;
+use Klxm\Videojs\Port\RexStills;
 use Klxm\Videojs\Port\RexTexts;
 use Klxm\VideojsBase\Design;
 use Klxm\VideojsBase\Player;
@@ -33,6 +34,7 @@ final class VideojsAddon extends Addon
         'rewrite_video' => true,
         'rewrite_iframes' => false,
         'consent' => true,
+        'stills' => true,
         'design' => [],
         'skin' => 'default',
     ];
@@ -47,9 +49,12 @@ final class VideojsAddon extends Addon
     {
         Permission::register(self::PERM, I18n::msg('videojs_perm'));
         Ports::register(new RexAssets(), new RexMedia(), new RexTexts());
-        // consent_kit: YouTube/Vimeo behind its placeholder – after all addons are booted, so the order does not matter
+        // consent_kit: YouTube/Vimeo behind its placeholder – after all addons are booted, so the order does not matter.
+        // Stills of YouTube/Vimeo: with consent_kit active it brings them (its poster), otherwise our own (Stills)
         Extension::register('PACKAGES_INCLUDED', function (): void {
-            Ports::registerConsent($this->setting('consent') && RexConsent::available() ? new RexConsent() : null);
+            $consent = $this->setting('consent') && RexConsent::available();
+            Ports::registerConsent($consent ? new RexConsent() : null);
+            Ports::registerStills(!$consent && $this->setting('stills') ? new RexStills() : null);
         });
         Player::defaults(['skin' => (string) $this->setting('skin')]);
         Videojs::refreshCore();
@@ -136,7 +141,7 @@ final class VideojsAddon extends Addon
         }
         // only known keys with the right type
         $clean = [];
-        foreach (['rewrite_video', 'rewrite_iframes', 'consent'] as $k) {
+        foreach (['rewrite_video', 'rewrite_iframes', 'consent', 'stills'] as $k) {
             if (array_key_exists($k, $settings)) {
                 $clean[$k] = (bool) $settings[$k];
             }

@@ -17,7 +17,8 @@ element “Video & Audio” of fluid plus plays with it, colours and corners com
 - **With [video_editor](https://github.com/KLXM/video_editor):** web versions (small MP4 for phones, WebM), the chosen still
   (otherwise a frame of the video), subtitles and chapters are added automatically.
 - **Privacy:** YouTube and Vimeo never load before a click. With [consent_kit](https://github.com/KLXM/consent_kit) they sit
-  behind its 2-click placeholder, the still comes from the own server.
+  behind its 2-click placeholder, the still comes from the own server. Without consent_kit videojs fetches the still once
+  to the server itself and serves it from the own domain (can be switched off).
 - **Accessible:** a title on every player, subtitles and chapters as `<track>`, keyboard controls in the language of the
   page. Videos with sound never start by themselves.
 - **CSP:** no inline code in the markup. The design is a CSS file of its own. Stylesheet, design and script load only on
@@ -60,7 +61,7 @@ final class Player extends \Klxm\Videojs\VideojsSettings
 {
     public function settings(): array
     {
-        return ['skin' => 'neutral', 'rewrite_video' => true, 'rewrite_iframes' => false, 'consent' => true];
+        return ['skin' => 'neutral', 'rewrite_video' => true, 'rewrite_iframes' => false, 'consent' => true, 'stills' => true];
     }
 
     public function design(): array

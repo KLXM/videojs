@@ -17,7 +17,8 @@ Element „Video & Audio“ von fluid plus spielt damit, Farben und Ecken kommen
 - **Mit [video_editor](https://github.com/KLXM/video_editor):** Webfassungen (kleine MP4 für Handys, WebM), das gewählte
   Standbild (sonst ein Bild aus dem Video) sowie Untertitel und Kapitel kommen automatisch dazu.
 - **Datenschutz:** YouTube und Vimeo laden nie vor einem Klick. Mit [consent_kit](https://github.com/KLXM/consent_kit)
-  stehen sie hinter dessen 2-Klick-Platzhalter, das Standbild kommt vom eigenen Server.
+  stehen sie hinter dessen 2-Klick-Platzhalter, das Standbild kommt vom eigenen Server. Ohne consent_kit holt videojs
+  das Standbild selbst einmal auf den Server und liefert es von der eigenen Domain aus (abschaltbar).
 - **Barrierefrei:** Titel an jedem Player, Untertitel und Kapitel als `<track>`, Bedienung per Tastatur und in der Sprache
   der Seite. Videos mit Ton starten nie von selbst.
 - **CSP:** kein Inline-Code im Markup. Die Gestaltung liegt als eigene CSS-Datei vor. Stylesheet, Gestaltung und Skript
@@ -73,6 +74,8 @@ selbst baut, kann `Videojs::head()` ausgeben.
   `data-videojs="off"`.
 - **YouTube/Vimeo-iframes:** auch eingefügte iframes umwandeln (Standard: aus, consent_kit sperrt sie sonst wie bisher).
 - **Einwilligung:** YouTube und Vimeo hinter den Platzhalter von consent_kit (Standard: an, wenn consent_kit installiert ist).
+- **Standbilder:** Standbilder von YouTube und Vimeo über den eigenen Server, solange consent_kit nicht aktiv ist
+  (Standard: an). Ist consent_kit aktiv, liefert es die Standbilder, und diese Einstellung ruht.
 
 ## Konfiguration im Code
 
@@ -93,6 +96,7 @@ final class Player extends VideojsSettings
             'rewrite_video' => true,      // <video controls> aus Editoren als Player
             'rewrite_iframes' => false,   // YouTube/Vimeo-iframes als Player
             'consent' => true,            // YouTube/Vimeo hinter consent_kit
+            'stills' => true,             // Standbilder ohne consent_kit vom eigenen Server
         ];
     }
 

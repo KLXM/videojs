@@ -8,7 +8,10 @@ Editor-Umwandlung, Gestaltung, Bundle), gehört **in den Kern**; hier nur die An
 
 - `src/Port/` – Ports des Kerns: `RexAssets` (Bundle unter assets/addons/videojs/dist), `RexMedia` (Medienpool, mit
   video_editor: Webfassungen, Standbild, Tracks), `RexTexts` (Sprache der Seite bzw. des Benutzers), `RexConsent`
-  (consent_kit, optional, registriert nach `PACKAGES_INCLUDED`).
+  (consent_kit, optional, registriert nach `PACKAGES_INCLUDED`), `RexStills` (Standbilder ohne consent_kit, nur wenn
+  consent_kit nicht aktiv ist).
+- `src/Stills.php` + `src/Api/StillApi.php` – Standbilder YouTube/Vimeo: einmal holen, in assets/stills/ ablegen,
+  signierter Endpunkt `videojs_still`, Fehlschläge einen Tag merken, IDs streng prüfen.
 - `src/VideojsAddon.php` – Boot: Ports, Recht `videojs[]`, Skin, Ausgabefilter (Frontend), Skripte der Design-Seite.
 - `src/AsVideojsSettings.php` + `src/VideojsSettings.php` – Konfiguration im Code (gewinnt, im Backend gesperrt), gelesen in `VideojsAddon::fixed()`.
 - `src/Videojs.php` – `player()`, `filter()`, `head()`, Design-Datei (`Design::file`), Kopie des Bundles (`publishCore`/`refreshCore`).

@@ -114,10 +114,10 @@ final class Videojs
         return Ports::VERSION;
     }
 
-    /** Relative addresses of the website („./assets/…“) as absolute paths, so they work on every page */
+    /** Relative addresses („./assets/…“, from the backend „../assets/…“) as absolute paths, so they work on every page */
     public static function absolute(string $url): string
     {
-        return str_starts_with($url, './') ? '/' . substr($url, 2) : $url;
+        return (string) preg_replace('~^\.\.?/~', '/', $url);
     }
 
     private static function coreDist(): string
