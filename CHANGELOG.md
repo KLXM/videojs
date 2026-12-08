@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.4 – 2026-12-08
 
 - Standbilder für YouTube und Vimeo ohne consent_kit (#1): Der Server holt das Bild einmal beim Anbieter, legt es unter `assets/addons/videojs/stills/` ab und liefert es von der eigenen Domain aus. Bis dahin zeigt der Player eine signierte Adresse (`rex-api-call=videojs_still`), die das Bild holt. Fehlschläge merkt sich videojs einen Tag lang. Neue Einstellung „Standbilder“ (Standard an, auch in `#[AsVideojsSettings]` als `stills`). Ausgeschaltet werden gespeicherte Bilder gelöscht.
 - Ist consent_kit aktiv, liefert consent_kit die Standbilder, und videojs fragt den Anbieter nicht an.
