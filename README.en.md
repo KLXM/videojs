@@ -19,6 +19,7 @@ element “Video & Audio” of fluid plus plays with it, colours and corners com
 - **Privacy:** YouTube and Vimeo never load before a click. With [consent_kit](https://github.com/KLXM/consent_kit) they sit
   behind its 2-click placeholder, the still comes from the own server. Without consent_kit videojs fetches the still once
   to the server itself and serves it from the own domain (can be switched off).
+  Unlisted Vimeo videos (`vimeo.com/ID/HASH`) get no still, since fetching it would need the hash.
 - **Accessible:** a title on every player, subtitles and chapters as `<track>`, keyboard controls in the language of the
   page. Videos with sound never start by themselves.
 - **CSP:** no inline code in the markup. The design is a CSS file of its own. Stylesheet, design and script load only on

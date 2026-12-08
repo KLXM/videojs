@@ -91,10 +91,26 @@ final class Stills
 
             return null;
         }
-        file_put_contents($file, $data);
+        // atomic: a parallel request never serves a half-written file
+        $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (false === file_put_contents($tmp, $data) || !rename($tmp, $file)) {
+            @unlink($tmp);
+
+            return null;
+        }
         @unlink($file . '.fail');
 
         return $file;
+    }
+
+    /** Media type of a stored still (the providers send JPEG; WebP or PNG are kept as they come) */
+    public static function mimeType(string $file): string
+    {
+        return match (@getimagesize($file)[2] ?? null) {
+            IMAGETYPE_WEBP => 'image/webp',
+            IMAGETYPE_PNG => 'image/png',
+            default => 'image/jpeg',
+        };
     }
 
     /** Delete all stored stills (and remembered failures) */
@@ -137,7 +153,7 @@ final class Stills
     private static function download(string $url): ?string
     {
         try {
-            $response = Core::getHttpClient()->request('GET', $url, ['timeout' => 5, 'max_duration' => 8, 'headers' => ['User-Agent' => 'REDAXO videojs']]);
+            $response = Core::getHttpClient()->request('GET', $url, ['timeout' => 5, 'max_duration' => 8, 'headers' => ['User-Agent' => 'REDAXO videojs', 'Accept' => 'image/jpeg, image/*;q=0.5, application/json;q=0.5']]);
 
             return 200 === $response->getStatusCode() ? $response->getContent() : null;
         } catch (Throwable) {

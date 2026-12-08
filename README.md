@@ -75,7 +75,9 @@ selbst baut, kann `Videojs::head()` ausgeben.
 - **YouTube/Vimeo-iframes:** auch eingefügte iframes umwandeln (Standard: aus, consent_kit sperrt sie sonst wie bisher).
 - **Einwilligung:** YouTube und Vimeo hinter den Platzhalter von consent_kit (Standard: an, wenn consent_kit installiert ist).
 - **Standbilder:** Standbilder von YouTube und Vimeo über den eigenen Server, solange consent_kit nicht aktiv ist
-  (Standard: an). Ist consent_kit aktiv, liefert es die Standbilder, und diese Einstellung ruht.
+  (Standard: an). Ist consent_kit aktiv, liefert es die Standbilder, und diese Einstellung ruht. Nicht gelistete
+  Vimeo-Videos (`vimeo.com/ID/HASH`) bekommen kein Standbild, weil der Abruf den Hash bräuchte; dann bleibt die Fläche
+  bis zum Abspielen dunkel.
 
 ## Konfiguration im Code
 

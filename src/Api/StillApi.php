@@ -27,7 +27,7 @@ final class StillApi extends ApiFunction
             header('Cache-Control: no-store');
             exit('Not found');
         }
-        header('Content-Type: image/jpeg');
+        header('Content-Type: ' . Stills::mimeType($file));
         header('Cache-Control: public, max-age=604800');
         header('X-Content-Type-Options: nosniff');
         readfile($file);
