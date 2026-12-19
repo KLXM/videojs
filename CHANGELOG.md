@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.5 – unveröffentlicht
+
+- Standbilder von YouTube und Vimeo holt videojs jetzt über das Basis-AddOn **klxm/proxy** (Quelle `video`): Positivliste, gemeinsamer Cache mit consent_kit und tiptap, Pause bei Störungen. Verwaltung unter *System › Proxy*.
+- **Verlangt** klxm/proxy.
+
 ## 1.0.0-beta.4 – 2026-12-08
 
 - Standbilder für YouTube und Vimeo ohne consent_kit (#1): Der Server holt das Bild einmal beim Anbieter, legt es unter `assets/addons/videojs/stills/` ab und liefert es von der eigenen Domain aus. Bis dahin zeigt der Player eine signierte Adresse (`rex-api-call=videojs_still`), die das Bild holt. Fehlschläge merkt sich videojs einen Tag lang. Neue Einstellung „Standbilder“ (Standard an, auch in `#[AsVideojsSettings]` als `stills`). Ausgeschaltet werden gespeicherte Bilder gelöscht.

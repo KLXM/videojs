@@ -2,19 +2,22 @@
 
 namespace Klxm\Videojs;
 
-use Redaxo\Core\Core;
+use Klxm\Proxy\Proxy;
 use Redaxo\Core\Filesystem\Url;
-use Throwable;
 
+use function count;
+use function dirname;
 use function in_array;
 use function strlen;
 
+use const GLOB_BRACE;
 use const IMAGETYPE_JPEG;
 use const IMAGETYPE_PNG;
 use const IMAGETYPE_WEBP;
 
 /**
- * Stills of YouTube/Vimeo without consent_kit (port Klxm\VideojsBase\Port\Stills): fetched once on the server and stored
+ * Stills of YouTube/Vimeo without consent_kit (port Klxm\VideojsBase\Port\Stills): fetched once on the server through the
+ * central proxy (klxm/proxy, source "video") and stored
  * in the addon's assets (stills/), served from the own domain – the visitor's browser never asks the provider.
  * Not on the page request: until the file exists, the poster is a signed address of the endpoint (Api\StillApi), which
  * fetches it. Failures are remembered for a day (*.fail), so a missing video is not asked again on every request.
@@ -152,13 +155,8 @@ final class Stills
 
     private static function download(string $url): ?string
     {
-        try {
-            $response = Core::getHttpClient()->request('GET', $url, ['timeout' => 5, 'max_duration' => 8, 'headers' => ['User-Agent' => 'REDAXO videojs', 'Accept' => 'image/jpeg, image/*;q=0.5, application/json;q=0.5']]);
-
-            return 200 === $response->getStatusCode() ? $response->getContent() : null;
-        } catch (Throwable) {
-            return null;
-        }
+        // central proxy (klxm/proxy), source "video": allow list, size and type checks, cache shared with other addons
+        return Proxy::get($url, 'video')?->body();
     }
 
     /** Only JPEG, WebP or PNG up to 2 MB */
