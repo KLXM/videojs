@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.5 – unveröffentlicht
+## 1.0.0-beta.5 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): Player auf der Website hängen an `ResponseOutputFilter`, der Start an `AddonsBooted`. **Verlangt** REDAXO-Core 6.x ab #6906.
 - Standbilder von YouTube und Vimeo holt videojs jetzt über das Basis-AddOn **klxm/proxy** (Quelle `video`): Positivliste, gemeinsamer Cache mit consent_kit und tiptap, Pause bei Störungen. Verwaltung unter *System › Proxy*.
