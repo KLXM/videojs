@@ -12,12 +12,14 @@ use Klxm\VideojsBase\Player;
 use Klxm\VideojsBase\Ports;
 use Override;
 use Redaxo\Core\Addon\Addon;
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\Permission;
 use Redaxo\Core\Translation\I18n;
@@ -51,7 +53,7 @@ final class VideojsAddon extends Addon
         Ports::register(new RexAssets(), new RexMedia(), new RexTexts());
         // consent_kit: YouTube/Vimeo behind its placeholder – after all addons are booted, so the order does not matter.
         // Stills of YouTube/Vimeo: with consent_kit active it brings them (its poster), otherwise our own (Stills)
-        Extension::register('PACKAGES_INCLUDED', function (): void {
+        Extension::register(AddonsBooted::class, function (): void {
             $consent = $this->setting('consent') && RexConsent::available();
             Ports::registerConsent($consent ? new RexConsent() : null);
             Ports::registerStills(!$consent && $this->setting('stills') ? new RexStills() : null);
@@ -61,7 +63,7 @@ final class VideojsAddon extends Addon
 
         if (!Core::isBackend()) {
             // editor content → players, then stylesheet/module only on pages with a player (before consent_kit, which runs late)
-            Extension::register('OUTPUT_FILTER', static fn (ExtensionPoint $ep): string => Videojs::filter((string) $ep->subject));
+            Extension::register(ResponseOutputFilter::class, static fn (ExtensionPoint $ep): string => Videojs::filter((string) $ep->subject));
 
             return;
         }
