@@ -56,6 +56,6 @@
         }
     },
     "conflict": {
-        "klxm/videojs_base": "<1.0.0-beta.12"
+        "klxm/videojs_base": "<1.0.0-beta.13"
     }
 }

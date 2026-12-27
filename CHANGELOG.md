@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.6 – 2026-12-28
+
+- **Verlangt** klxm/videojs_base ≥ 1.0.0-beta.13: Auf iPhone und iPad starten Videos mit Untertiteln, Kapiteln oder Vorschaubildern wieder. Safari auf iOS lud die Datei, spielte sie aber nicht ab, solange `<track>`-Elemente im Video standen. Die Spuren kommen jetzt erst beim Start dazu, die Untertitel-Auswahl erscheint dann wie gewohnt.
+
 ## 1.0.0-beta.5 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): Player auf der Website hängen an `ResponseOutputFilter`, der Start an `AddonsBooted`. **Verlangt** REDAXO-Core 6.x ab #6906.
